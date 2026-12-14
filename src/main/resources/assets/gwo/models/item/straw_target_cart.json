@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "gwo:item/training_dummy_plate"
+  },
+  "loader": "neoforge:composite",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        150,
+        0
+      ],
+      "translation": [
+        0,
+        1.1,
+        0
+      ],
+      "scale": [
+        0.86,
+        0.86,
+        0.86
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        5,
+        -4.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        5,
+        -4.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    }
+  },
+  "children": {
+    "chassis": {
+      "parent": "gwo:item/target_cart_chassis"
+    },
+    "dummy": {
+      "parent": "minecraft:block/block",
+      "loader": "neoforge:obj",
+      "model": "gwo:models/item/training_dummy.obj",
+      "flip_v": true,
+      "automatic_culling": false,
+      "emissive_ambient": true,
+      "textures": {
+        "particle": "gwo:item/training_dummy_plate"
+      },
+      "visibility": {
+        "base": false
+      },
+      "transform": {
+        "translation": [
+          0,
+          -0.0546875,
+          0
+        ]
+      }
+    }
+  }
+}

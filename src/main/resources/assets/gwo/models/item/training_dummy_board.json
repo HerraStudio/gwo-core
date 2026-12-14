@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "gwo:models/item/training_dummy.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": true,
+  "textures": {
+    "particle": "gwo:item/training_dummy_plate"
+  },
+  "visibility": {
+    "base": false,
+    "bearings": false
+  }
+}

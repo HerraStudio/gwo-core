@@ -1,0 +1,215 @@
+{
+  "textures": {
+    "chassis": "gwo:block/target_cart_chassis",
+    "particle": "#chassis"
+  },
+  "elements": [
+    {
+      "name": "左侧轴耳",
+      "from": [
+        7.36,
+        -0.04,
+        7.9325
+      ],
+      "to": [
+        7.605,
+        0.67,
+        8.4725
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.0,
+            0.5,
+            15.5
+          ]
+        },
+        "south": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.0,
+            0.5,
+            15.5
+          ]
+        },
+        "east": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.0,
+            0.5,
+            15.5
+          ]
+        },
+        "west": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.0,
+            0.5,
+            15.5
+          ]
+        },
+        "up": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.5,
+            0.5,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#chassis",
+          "uv": [
+            0.5,
+            15.0,
+            1.0,
+            15.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "右侧轴耳",
+      "from": [
+        8.395,
+        -0.04,
+        7.9325
+      ],
+      "to": [
+        8.64,
+        0.67,
+        8.4725
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.0,
+            0.5,
+            15.5
+          ]
+        },
+        "south": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.0,
+            0.5,
+            15.5
+          ]
+        },
+        "east": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.0,
+            0.5,
+            15.5
+          ]
+        },
+        "west": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.0,
+            0.5,
+            15.5
+          ]
+        },
+        "up": {
+          "texture": "#chassis",
+          "uv": [
+            0.0,
+            15.5,
+            0.5,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#chassis",
+          "uv": [
+            0.5,
+            15.0,
+            1.0,
+            15.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "横向铰轴",
+      "from": [
+        7.28,
+        0.36,
+        8.0875
+      ],
+      "to": [
+        8.72,
+        0.59,
+        8.3175
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chassis",
+          "uv": [
+            0.5,
+            15.5,
+            1.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#chassis",
+          "uv": [
+            0.5,
+            15.5,
+            1.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#chassis",
+          "uv": [
+            1.0,
+            15.0,
+            1.5,
+            15.5
+          ]
+        },
+        "west": {
+          "texture": "#chassis",
+          "uv": [
+            1.0,
+            15.0,
+            1.5,
+            15.5
+          ]
+        },
+        "up": {
+          "texture": "#chassis",
+          "uv": [
+            1.0,
+            15.5,
+            1.5,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#chassis",
+          "uv": [
+            0.5,
+            15.5,
+            1.0,
+            16.0
+          ]
+        }
+      }
+    }
+  ]
+}

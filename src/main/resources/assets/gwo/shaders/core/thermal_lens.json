@@ -1,0 +1,43 @@
+{
+  "vertex": "gwo:thermal_lens",
+  "fragment": "gwo:thermal_lens",
+  "samplers": [
+    {
+      "name": "Sampler0"
+    },
+    {
+      "name": "Sampler1"
+    },
+    {
+      "name": "Sampler2"
+    },
+    {
+      "name": "Sampler3"
+    },
+    {
+      "name": "Sampler4"
+    },
+    {
+      "name": "Sampler5"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "HandDepthRegion",
+      "type": "float",
+      "count": 4,
+      "values": [0, 0, 0, 0]
+    },
+    {
+      "name": "ColorModulator",
+      "type": "float",
+      "count": 4,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ]
+}

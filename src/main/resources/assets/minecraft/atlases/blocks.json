@@ -1,0 +1,13 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:entity/training_target/training_target",
+      "sprite": "gwo:entity/training_target/training_target"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:block/gunsmith_workbench/gunsmith_workbench"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "training_target_hit": {
+    "subtitle": "subtitles.gwo.training_target_hit",
+    "sounds": [
+      {
+        "name": "minecraft:random/anvil_land",
+        "volume": 0.85,
+        "pitch": 1.35,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "straw_target_fall": {
+    "subtitle": "subtitles.gwo.straw_target_fall",
+    "sounds": [
+      { "name": "minecraft:dig/grass1", "volume": 0.95, "pitch": 0.8, "attenuation_distance": 96 },
+      { "name": "minecraft:dig/grass2", "volume": 0.95, "pitch": 0.8, "attenuation_distance": 96 },
+      { "name": "minecraft:dig/grass3", "volume": 0.95, "pitch": 0.8, "attenuation_distance": 96 },
+      { "name": "minecraft:dig/grass4", "volume": 0.95, "pitch": 0.8, "attenuation_distance": 96 }
+    ]
+  }
+}

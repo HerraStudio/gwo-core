@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_target": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "gwo:training_dummy" }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "gwo:straw_target_cart" }
+    }
+  },
+  "requirements": [["has_target", "has_the_recipe"]],
+  "rewards": { "recipes": ["gwo:straw_target_cart"] }
+}

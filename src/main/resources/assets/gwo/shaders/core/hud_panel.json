@@ -1,0 +1,9 @@
+{
+  "vertex": "gwo:hud_panel",
+  "fragment": "gwo:hud_panel",
+  "samplers": [
+    { "name": "Sampler0" },
+    { "name": "Sampler1" }
+  ],
+  "uniforms": []
+}

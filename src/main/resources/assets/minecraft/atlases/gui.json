@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/hud/fire_mode_semi"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/hud/fire_mode_burst"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/hud/fire_mode_auto"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/hud/aim_canted"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/hud/aim_standard"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/crosshair/spread_line"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/crosshair/spread_tick"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/crosshair/spread_arc"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "gwo:gui/crosshair/center_dot"
+    }
+  ]
+}
