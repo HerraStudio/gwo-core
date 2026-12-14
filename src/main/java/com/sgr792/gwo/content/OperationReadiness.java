@@ -30,9 +30,9 @@ public final class OperationReadiness {
         var channel = definition.animationController().channel(state);
         double speed = channel == null ? 1.0 : Math.max(.001, channel.speed());
         long ready = (long) Math.ceil(("aim".equals(operation) ? window.aimMs() : window.fireMs()) / speed);
-        if (com.sgr792.gwo.animation.CodAnimationNames.isReload(state) && definition.mechanics() != null) {
+        if (com.sgr792.gwo.animation.WeaponAnimationNames.isReload(state) && definition.mechanics() != null) {
             var commits = definition.mechanics().actionCommitMs();
-            String key = commits.containsKey(state) ? state : com.sgr792.gwo.animation.CodAnimationNames.hip(state);
+            String key = commits.containsKey(state) ? state : com.sgr792.gwo.animation.WeaponAnimationNames.hip(state);
             if (!commits.containsKey(key)) return durationMs;
             ready = Math.max(ready, definition.mechanics().commitDelayMs(key, 0));
         }

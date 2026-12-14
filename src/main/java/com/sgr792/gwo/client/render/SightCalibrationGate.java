@@ -59,7 +59,7 @@ public final class SightCalibrationGate {
     }
 
     private static boolean isReload(String activeState) {
-        return com.sgr792.gwo.animation.CodAnimationNames.isReload(activeState);
+        return com.sgr792.gwo.animation.WeaponAnimationNames.isReload(activeState);
     }
 
     private static boolean isFireModeSwitch(String activeState) {

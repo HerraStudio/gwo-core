@@ -296,7 +296,7 @@ public final class GunAnimationHandler {
     }
 
     private static boolean isMeleeState(String stateName) {
-        return com.sgr792.gwo.animation.CodAnimationNames.isMelee(stateName);
+        return com.sgr792.gwo.animation.WeaponAnimationNames.isMelee(stateName);
     }
 
     public void tick() {

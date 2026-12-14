@@ -13,7 +13,7 @@ public final class AmmoPoseLayerOwnership {
         if (channel != null && channel.preserveAmmoPose()) return true;
         // Drawing, inspecting and dry firing do not replenish the belt. Only a reload
         // may replace the count-dependent pose with an authored feeding sequence.
-        boolean reload = com.sgr792.gwo.animation.CodAnimationNames.isReload(stateName)
+        boolean reload = com.sgr792.gwo.animation.WeaponAnimationNames.isReload(stateName)
                 || channel != null && "reload".equals(channel.layer());
         return !reload;
     }

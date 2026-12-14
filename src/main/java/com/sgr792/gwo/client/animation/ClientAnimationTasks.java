@@ -27,7 +27,7 @@ public final class ClientAnimationTasks {
     }
 
     private static boolean isDuplicateReloadConfirmation(String state) {
-        return com.sgr792.gwo.animation.CodAnimationNames.isReload(state)
+        return com.sgr792.gwo.animation.WeaponAnimationNames.isReload(state)
                 && GunAnimationHandler.INSTANCE.channel(GunAnimationHandler.RELOAD) != null;
     }
 

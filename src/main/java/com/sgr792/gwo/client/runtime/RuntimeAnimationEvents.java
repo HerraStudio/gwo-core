@@ -86,7 +86,7 @@ public final class RuntimeAnimationEvents {
         if (state != null && state.startsWith("melee_sprint_")) {
             return WeaponEvent.MELEE_SPRINT;
         }
-        if (com.sgr792.gwo.animation.CodAnimationNames.isMelee(state)) {
+        if (com.sgr792.gwo.animation.WeaponAnimationNames.isMelee(state)) {
             return WeaponEvent.MELEE;
         }
         return switch (state) {

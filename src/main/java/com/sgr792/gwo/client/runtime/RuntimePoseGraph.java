@@ -1053,7 +1053,7 @@ public final class RuntimePoseGraph {
     }
 
     private static boolean isAimRelativeReload(String actionState) {
-        return com.sgr792.gwo.animation.CodAnimationNames.isReload(actionState);
+        return com.sgr792.gwo.animation.WeaponAnimationNames.isReload(actionState);
     }
 
     private static String stateOnLayer(GunDefinition definition, String layer, String preferred) {

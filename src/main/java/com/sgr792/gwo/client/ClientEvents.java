@@ -710,9 +710,9 @@ public final class ClientEvents {
                     AnimationStateSelector.Context.capture(gun, definition, reloadAiming)
                             .withAmmo(reloadPlan.ammoLeft()));
             String animationState = reloadVisualState(reloadSelection.state(), reloadState, definition);
-            boolean exitAimForReload = animationState == null && com.sgr792.gwo.animation.CodAnimationNames.isAds(reloadState);
+            boolean exitAimForReload = animationState == null && com.sgr792.gwo.animation.WeaponAnimationNames.isAds(reloadState);
             if (exitAimForReload) {
-                reloadState = com.sgr792.gwo.animation.CodAnimationNames.hip(reloadState);
+                reloadState = com.sgr792.gwo.animation.WeaponAnimationNames.hip(reloadState);
                 reloadAiming = false;
                 reloadSelection = AnimationStateSelector.resolve("reload", reloadState, gun, definition,
                         AnimationStateSelector.Context.capture(gun, definition, false)

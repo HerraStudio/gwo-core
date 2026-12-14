@@ -38,7 +38,7 @@ public final class GunAnimationCommandDispatcher {
     }
 
     private static String channelFor(String stateName) {
-        if (com.sgr792.gwo.animation.CodAnimationNames.isReload(stateName)) return GunAnimationHandler.RELOAD;
+        if (com.sgr792.gwo.animation.WeaponAnimationNames.isReload(stateName)) return GunAnimationHandler.RELOAD;
         if (com.sgr792.gwo.animation.FireAnimationStates.isFireAction(stateName)) return GunAnimationHandler.RECOIL;
         return switch (stateName) {
             case GunAnimationHandler.RELOAD, GunAnimationHandler.EMPTY_RELOAD,

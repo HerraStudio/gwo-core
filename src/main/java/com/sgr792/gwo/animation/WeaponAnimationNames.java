@@ -1,8 +1,8 @@
 package com.sgr792.gwo.animation;
 
 /** Recognizes action names and strips the aim-down-sights suffix to find the hip-fire variant. */
-public final class CodAnimationNames {
-    private CodAnimationNames() {}
+public final class WeaponAnimationNames {
+    private WeaponAnimationNames() {}
 
     public static boolean isAds(String name) {
         return name != null && name.endsWith("_ads");

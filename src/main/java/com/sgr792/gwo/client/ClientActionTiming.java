@@ -1,7 +1,7 @@
 package com.sgr792.gwo.client;
 
 import com.sgr792.gwo.client.animation.AnimationDurationResolver;
-import static com.sgr792.gwo.animation.CodAnimationNames.*;
+import static com.sgr792.gwo.animation.WeaponAnimationNames.*;
 import com.sgr792.gwo.client.animation.AnimationStateSelector;
 import com.sgr792.gwo.client.runtime.RuntimeAuthoredActionFactory;
 import com.sgr792.gwo.client.runtime.RuntimeGunTaskHandler;
