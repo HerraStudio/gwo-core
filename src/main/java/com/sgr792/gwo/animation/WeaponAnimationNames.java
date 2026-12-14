@@ -20,6 +20,6 @@ public final class WeaponAnimationNames {
     }
 
     public static boolean isMelee(String name) {
-        return name != null && (name.startsWith("melee_") || name.startsWith("gun_butt_"));
+        return name != null && name.startsWith("melee_");
     }
 }
