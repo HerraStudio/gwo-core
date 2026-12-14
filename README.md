@@ -58,6 +58,6 @@ GWO 是一个由内容包驱动的 Minecraft 枪械模组。模组本体负责�
 2. 在 [FirstPersonRenderCoordinator](src/main/java/com/sgr792/gwo/client/render/context/FirstPersonRenderCoordinator.java) 中查看各绘制阶段的执行顺序，以及[瞄具渲染](src/main/java/com/sgr792/gwo/client/render/scope)的调用位置。
 3. 对照 [GwoFirstPersonDirectRenderer](src/main/java/com/sgr792/gwo/client/render/gpu/GwoFirstPersonDirectRenderer.java) 和[内置着色器](src/main/resources/assets/gwo/shaders/core)，检查 GPU 数据提交和着色器输入。
 
-## 许可与资源
+## 许可证
 
-源码使用 [GNU GPL v3.0](LICENSE)（`GPL-3.0-only`）。模型、贴图、动画、声音和标识等媒体资源的使用范围见[资源声明](ASSET-NOTICE.md)及各自的授权条款。
+源码使用 [GNU GPL v3.0](LICENSE)（`GPL-3.0-only`）。
