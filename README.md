@@ -1,3 +1,17 @@
+> [!IMPORTANT]
+> **Unofficial Minecraft 26.4 NeoForge port**
+>
+> [HerraStudio](https://github.com/HerraStudio/gwo-core) maintains this community port independently. It has no official affiliation with or endorsement from Sgr792 or the upstream project.
+>
+> **Original work** · [Guns Workshop Origins](https://github.com/Sgr792/gwo-core) ([1.1.2 source](https://github.com/Sgr792/gwo-core/tree/fd241e1da2753e62f22c4e3033844667d7493fda)) by [Sgr792 and the original contributors](https://github.com/Sgr792/gwo-core/graphs/contributors). Thank you for making GWO available to the community.
+>
+> **Modified by HerraStudio** · Port started 2026-12-14 · Notice updated 2026-12-15. HerraStudio is adapting the build toolchain, game APIs and rendering for Minecraft 26.4 and NeoForge.
+>
+> **Source license** · [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). [Separate media terms](ASSET-NOTICE.md) apply to models, textures, animations, audio and other assets.
+
+> [!NOTE]
+> **Branch status** · This default branch still contains the upstream Minecraft 1.21.1 / NeoForge 21.1.233 code. The build instructions below apply to that version. The 26.4 port is in development. No 26.4 release or in-game Vulkan compatibility is claimed.
+
 <p align="center">
   <img src="src/main/resources/gwo.png" width="144" alt="GWO">
 </p>
@@ -13,7 +27,8 @@
   <a href="https://wiki.playgwo.com/">GWO Wiki</a> ·
   <a href="gradle.properties">Version settings</a> ·
   <a href="src/main/java/com/sgr792/gwo/api/GwoApi.java">Java API</a> ·
-  <a href="LICENSE">License</a>
+  <a href="LICENSE">Source license</a> ·
+  <a href="ASSET-NOTICE.md">Asset notice</a>
 </p>
 
 Guns Workshop Origins (GWO) is a Minecraft firearms mod powered by content packs. The core mod handles item registration, attachment customization, animation playback, rendering, and multiplayer synchronization. Pack authors use JSON, Lua, and glTF to define weapons, attachments, and animations.
@@ -60,4 +75,6 @@ To debug first-person rendering during a port, follow a single frame through the
 
 ## License
 
-The source code is licensed under the [GNU GPL v3.0](LICENSE) (`GPL-3.0-only`).
+The original GWO source and HerraStudio’s changes in this fork are licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). The original copyright notices and license text remain unchanged. The dates above refer to this port and its documentation.
+
+Models, animations, textures, logos, sounds and other media remain subject to their owners’ terms. The source license grants no additional permission to extract or redistribute encrypted media from official GWO releases. See [ASSET-NOTICE.md](ASSET-NOTICE.md) and the applicable third-party notices.
