@@ -11,7 +11,7 @@ The unchanged source built on Java 21 with Minecraft 1.21.1 and NeoForge 21.1.23
 ## P1 · Toolchain and metadata
 
 - Reference [26.4 ModDevGradle MDK](https://github.com/NeoForgeMDKs/MDK-26.4-ModDevGradle/tree/0efa79c793599059dbbfc1cd4a77501337296a1e). The wrapper uses Gradle 9.2.1. The port uses JDK 25, ModDevGradle 2.0.150 and [NeoForge 26.4.0.31-beta](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.0.31-beta/). This is a beta loader. No stable loader has been qualified.
-- `gradle.properties`, `build.gradle`, `neoforge.mods.toml` and the Mixin config pin 26.4 and use the named game API without the old Parchment overlay. The unofficial artifact version is `1.1.2-mc26.4-herra.1`. The mod ID, display name and Java namespace stay unchanged.
+- `gradle.properties`, `build.gradle`, `neoforge.mods.toml` and the Mixin config pin 26.4 and use the named game API without the old Parchment overlay. The unofficial artifact version is `1.1.2-mc26.4`. The mod ID, display name and Java namespace stay unchanged.
 - The build keeps LuaJ 3.0.1 and jMonkeyEngine core/plugins 3.9.0-stable and their relocation rules. Minecraft artifact creation, NeoForge patching and resource processing run successfully. Shadow uses ASM 9.10.1 for Java 25 class files. The shaded JAR was discovered in both client and dedicated server test instances.
 
 ## P2 · Source changes
@@ -41,12 +41,15 @@ Use JDK 25. Run the client and server separately in isolated instances. GPU task
 
 ### Preview verification
 
-Shaded artifact `gwo-1.1.2-mc26.4-herra.1.jar`
+Shaded artifact `gwo-1.1.2-mc26.4.jar`
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Fresh clone of [88a5f78](https://github.com/HerraStudio/gwo-core/commit/88a5f7824bef97db59805effdebce24d4544991b) and local rebuild with LF | `a3a07ae0422d9f8c90acaa4f694aa33f78806fbd59ba1bee2ff57b026125f108` |
-| Local gameplay test build before LF normalization | `e534b888b97f93fed9ce29535dccff01433d0a98d037894dbd0f2b0937217a1b` |
+| Current preview, `gwo-1.1.2-mc26.4.jar` | `1b2a04f4fa79d7ac69d11857630113ee2cb92ab35135be8e18f2ff64e01ac044` |
+| Earlier preview, fresh clone of [88a5f78](https://github.com/HerraStudio/gwo-core/commit/88a5f7824bef97db59805effdebce24d4544991b) and local rebuild with LF | `a3a07ae0422d9f8c90acaa4f694aa33f78806fbd59ba1bee2ff57b026125f108` |
+| Earlier preview, local gameplay test build before LF normalization | `e534b888b97f93fed9ce29535dccff01433d0a98d037894dbd0f2b0937217a1b` |
+
+The current preview keeps the Minecraft version in the filename and mod metadata. Compared with the LF-normalized earlier preview, only `META-INF/neoforge.mods.toml` changed inside the JAR. The clean build passed 56 assertions and 46 shader stage checks. Gameplay was tested on the earlier preview.
 
 The clean clone built with `--offline --no-build-cache clean test build` using cached dependencies. All 56 assertions passed. The only differences between the JAR entries were CRLF versus LF in 12 item JSON files. Every class file matched byte for byte. Gameplay observations below refer to the original local test build.
 

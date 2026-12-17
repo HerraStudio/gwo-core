@@ -20,7 +20,7 @@
 
 <p align="center">
   Core mod source code<br>
-  Minecraft 26.4 · NeoForge 26.4.0.31-beta · Java 25 · 1.1.2-mc26.4-herra.1
+  Minecraft 26.4 · NeoForge 26.4.0.31-beta · Java 25 · 1.1.2-mc26.4
 </p>
 
 <p align="center">
@@ -47,11 +47,11 @@ Install JDK 25 and run the command for your platform from the repository root. T
 
 Run `./gradlew clean test build` for the full build. To run just the independent port checks, use `./gradlew portChecks shaderChecks`. On machines with compatible graphics drivers, test the Minecraft backends with `./gradlew vulkanChecks openGLChecks`. On Windows use `.\gradlew.bat` in place of `./gradlew`.
 
-After a successful build, install **`build/libs/gwo-1.1.2-mc26.4-herra.1.jar`**. It bundles the required jMonkeyEngine and LuaJ dependencies. The full `build` task also produces `gwo-1.1.2-mc26.4-herra.1-thin.jar`, which omits those dependencies. Keep the thin JAR out of your `mods/` folder.
+After a successful build, install **`build/libs/gwo-1.1.2-mc26.4.jar`**. It bundles the required jMonkeyEngine and LuaJ dependencies. The full `build` task also produces `gwo-1.1.2-mc26.4-thin.jar`, which omits those dependencies. Keep the thin JAR out of your `mods/` folder.
 
 ## Test in an isolated Minecraft instance
 
-1. Copy `gwo-1.1.2-mc26.4-herra.1.jar` into the `mods/` folder of your NeoForge instance. Skip this step if you use `runClient`.
+1. Copy `gwo-1.1.2-mc26.4.jar` into the `mods/` folder of your NeoForge instance. Skip this step if you use `runClient`.
 2. Launch the game once, then quit. GWO creates a `gwo/` folder in the instance's game directory.
 3. Place a compatible, unprotected content pack folder or ZIP file in `gwo/`. If you use a ZIP, make sure `pack.mcmeta` is at the root of the archive, with no extra folder around it.
 4. Restart the game, enter a world in Creative mode, and check the GWO tab in the creative inventory for items from the pack.
