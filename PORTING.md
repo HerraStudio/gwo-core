@@ -41,9 +41,14 @@ Use JDK 25. Run the client and server separately in isolated instances. GPU task
 
 ### Preview verification
 
-Local shaded artifact `gwo-1.1.2-mc26.4-herra.1.jar`
+Shaded artifact `gwo-1.1.2-mc26.4-herra.1.jar`
 
-SHA-256 `e534b888b97f93fed9ce29535dccff01433d0a98d037894dbd0f2b0937217a1b`
+| Artifact | SHA-256 |
+| --- | --- |
+| Fresh clone of [88a5f78](https://github.com/HerraStudio/gwo-core/commit/88a5f7824bef97db59805effdebce24d4544991b) and local rebuild with LF | `a3a07ae0422d9f8c90acaa4f694aa33f78806fbd59ba1bee2ff57b026125f108` |
+| Local gameplay test build before LF normalization | `e534b888b97f93fed9ce29535dccff01433d0a98d037894dbd0f2b0937217a1b` |
+
+The clean clone built with `--offline --no-build-cache clean test build` using cached dependencies. All 56 assertions passed. The only differences between the JAR entries were CRLF versus LF in 12 item JSON files. Every class file matched byte for byte. Gameplay observations below refer to the original local test build.
 
 | Check | Observed result |
 | --- | --- |
