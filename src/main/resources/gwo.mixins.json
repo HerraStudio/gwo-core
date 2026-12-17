@@ -2,13 +2,15 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.sgr792.gwo.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
+    "ContainerScreenAccessor",
     "CreativeModeInventoryScreenMixin",
     "CreativeModeTabsMixin",
     "CameraMixin",
     "WorkbenchCameraMixin",
     "FontAccessor",
+    "TextureManagerAccessor",
     "EntityPassengerInvoker",
     "GwoIrisPipelineMixin",
     "GwoIrisShaderCompatMixin",
@@ -17,13 +19,11 @@
     "InventoryMixin",
     "ItemInHandLayerMixin",
     "ItemInHandRendererMixin",
-    "ItemRendererMixin",
     "ItemEntityRendererMixin",
     "MinecraftHotbarMixin",
     "MultiPlayerGameModeAccessor",
     "PlayerModelMixin",
     "LivingEntityThermalMaskMixin",
-    "VertexBufferAccessor",
     "GwoIrisFlashlightHandMixin",
     "FlashlightEntityVisibilityMixin",
     "KeyBindsListMixin"
@@ -31,5 +31,5 @@
   "injectors": {
     "defaultRequire": 1
   },
-  "mixins": []
+  "mixins": ["ServerExplosionMixin"]
 }
