@@ -26,6 +26,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sgr792.gwo.compat.IrisCompat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.sgr792.gwo.client.render.GwoGeometryBatch;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -121,6 +123,7 @@ public final class ClientRenderEvents {
 
     @SubscribeEvent
     public static void finishFrame(RenderFrameEvent.Post event) {
+        deferredHand = null;
 
         GwoRenderWarmup.tick();
         RuntimeBonePoseCache.nextFrame();
@@ -192,11 +195,9 @@ public final class ClientRenderEvents {
         if (com.sgr792.gwo.client.armor.ClientArmorPlateController.rendering()) {
             event.setCanceled(true);
             if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {
-                try (var batch = new com.sgr792.gwo.client.render.GwoGeometryBatch(event.getSubmitNodeCollector(),
-                    minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix.invert(new org.joml.Matrix4f()))) {
-                    com.sgr792.gwo.client.armor.ArmorPlateFirstPersonRenderer.renderCameraSpace(
-                            batch, event.getPackedLight(), event.getPartialTick());
-                }
+                submitHand(event, (batch, light, partialTick) ->
+                        com.sgr792.gwo.client.armor.ArmorPlateFirstPersonRenderer.renderCameraSpace(
+                                batch, light, partialTick));
             }
             return;
         }
@@ -262,17 +263,44 @@ public final class ClientRenderEvents {
             return;
         }
         event.setCanceled(true);
-        GlobalGunAnimationHandler.INSTANCE.update(event.getPartialTick(),
-                Minecraft.getInstance().player, definition, GunData.identityId(stack));
-        PoseStack firstPersonPoseStack = new PoseStack();
-        // Camera-space vertices are already transformed during extraction.
-        try (var batch = new com.sgr792.gwo.client.render.GwoGeometryBatch(event.getSubmitNodeCollector(),
-                    minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.viewRotationMatrix.invert(new org.joml.Matrix4f()))) {
-            GUN_RENDERER.renderFirstPersonCameraSpace(stack, firstPersonPoseStack, batch,
-                    event.getPackedLight(), net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
-                    event.getPartialTick());
+        ItemStack selected = stack;
+        submitHand(event, (batch, light, partialTick) -> {
+            GlobalGunAnimationHandler.INSTANCE.update(partialTick, minecraft.player, definition,
+                    GunData.identityId(selected));
+            GUN_RENDERER.renderFirstPersonCameraSpace(selected, new PoseStack(), batch, light,
+                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, partialTick);
+        });
+    }
 
+    @FunctionalInterface
+    private interface HandDraw {
+        void render(GwoGeometryBatch batch, int light, float partialTick);
+    }
+
+    private record Hand(HandDraw draw, int light, float partialTick) {
+        void submit(SubmitNodeCollector collector) {
+            var camera = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+            try (var batch = new GwoGeometryBatch(collector, camera.viewRotationMatrix.invert(new org.joml.Matrix4f()))) {
+                draw.render(batch, light, partialTick);
+            }
         }
     }
 
+    private static Hand deferredHand;
+
+    private static void submitHand(RenderHandEvent event, HandDraw draw) {
+        if (!IrisCompat.isShaderPackInUse()) {
+            new Hand(draw, event.getPackedLight(), event.getPartialTick()).submit(event.getSubmitNodeCollector());
+        } else if (deferredHand == null && !IrisCompat.isRenderingShadowPass()) {
+            // Iris extracts solid and translucent hands into world passes. Only queue
+            // one animation update and draw. Never retain Iris's submit collector.
+            deferredHand = new Hand(draw, event.getPackedLight(), event.getPartialTick());
+        }
+    }
+
+    public static void submitDeferredHand(SubmitNodeCollector collector) {
+        Hand hand = deferredHand;
+        deferredHand = null;
+        if (hand != null && Minecraft.getInstance().player != null) hand.submit(collector);
+    }
 }

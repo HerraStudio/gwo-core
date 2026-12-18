@@ -25,7 +25,7 @@ public final class IrisExtendRT {
             target = new TextureTarget("GWO HDR emission", main.width, main.height, GpuFormat.RGBA16_FLOAT, null);
         }
         if (!dirty) {
-            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), new org.joml.Vector4f());
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), new org.joml.Vector4f(0.0F));
             dirty = true;
         }
         return target.getColorTextureView();

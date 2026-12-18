@@ -7,7 +7,6 @@ import java.util.function.*;
 import org.lwjgl.BufferUtils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 /** Static triangle and weight streams, sharing palettes by skin. */
 final class PreparedWeightedModel implements AutoCloseable {
@@ -55,7 +54,7 @@ final class PreparedWeightedModel implements AutoCloseable {
             for (int i = 0; i < palette.joints.length; i++) slots.put(palette.joints[i], i);
             var device = RenderSystem.getDevice();
             try (var bytes = new ByteBufferBuilder(Math.multiplyExact(count, DefaultVertexFormat.ENTITY.getVertexSize()))) {
-                var builder = new BufferBuilder(bytes, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.ENTITY);
+                var builder = BoneMeshUpload.builder(bytes);
                 var weights = BufferUtils.createByteBuffer(Math.multiplyExact(count, 8 * Float.BYTES));
                 for (var triangle : triangles) {
                     for (var v : List.of(triangle.a(), triangle.b(), triangle.c())) {

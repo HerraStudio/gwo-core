@@ -9,7 +9,6 @@ import com.sgr792.gwo.client.render.gpu.BonePipeline;
 import com.sgr792.gwo.client.render.gpu.BoneUniforms;
 import com.sgr792.gwo.client.render.gpu.BoneMeshUpload;
 import com.mojang.blaze3d.vertex.*;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -45,12 +44,21 @@ final class SkinProbe {
     }
 
     private static GpuBuffer mesh(GpuDevice device) {
-        try (var bytes = new ByteBufferBuilder(108)) {
-            var b = new BufferBuilder(bytes, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.ENTITY);
+        try (var bytes = new ByteBufferBuilder(432)) {
+            var b = BoneMeshUpload.builder(bytes);
             vertex(b, -.87f, -.4f);
             vertex(b, -.13f, -.4f);
             vertex(b, -.5f, .4f);
-            return BoneMeshUpload.upload(device, b, 3);
+            // Hidden triangle between two visible spans. The second span contains two triangles.
+            vertex(b, -.10f, -.2f);
+            vertex(b, .10f, -.2f);
+            vertex(b, 0, .2f);
+            for (float y : new float[] {-.625f, .625f}) {
+                vertex(b, -.7f, y - .16f);
+                vertex(b, -.3f, y - .16f);
+                vertex(b, -.5f, y + .16f);
+            }
+            return BoneMeshUpload.upload(device, b, 12);
         }
     }
 
@@ -80,8 +88,8 @@ final class SkinProbe {
              var palette = uniform(device, 256 * 128, b ->
                     b.asFloatBuffer().put(com.sgr792.gwo.client.render.gpu.SkinningChecks.joints()));
              var vertices = mesh(device);
-             var skin = upload(device, GpuBuffer.USAGE_VERTEX, 96, b -> {
-                 for (int i = 0; i < 3; i++) {
+             var skin = upload(device, GpuBuffer.USAGE_VERTEX, 384, b -> {
+                 for (int i = 0; i < 12; i++) {
                      new Vector4f(0, 1, 0, 0).get(i*32, b);
                      new Vector4f(.25f, .75f, 0, 0).get(i*32+16, b);
                  }
@@ -116,7 +124,8 @@ final class SkinProbe {
                     pass.setUniform(name, whiteView, sampler);
                 pass.setVertexBuffer(0, vertices.slice());
                 if (mode.weighted) pass.setVertexBuffer(1, skin.slice());
-                pass.draw(3, 1, 0, 0);
+                com.sgr792.gwo.client.render.gpu.SkinningChecks.drawSeparated(pass,
+                        device.getDeviceInfo().features().multiDrawDirectSeparate());
             }
             commands.copyTextureToBuffer(color, readback, 0, 0);
             try (var fence = commands.createFence()) {
@@ -129,7 +138,14 @@ final class SkinProbe {
                 int expected = mode.translucent ? 128 : 255;
                 if (Math.abs((mode.weighted ? right : left) - expected) > 1 || (mode.weighted ? left : right) != 0)
                     throw new AssertionError(mode + " incorrect red pixels " + left + " / " + right);
-                System.out.printf("PASS draw %s left=%d right=%d%n", mode, left, right);
+                int x = mode.weighted ? 40 : 16;
+                int hidden = mapped.data().get((SIZE * 32 + x + 16) * 4) & 255;
+                int top = mapped.data().get((SIZE * 12 + x) * 4) & 255;
+                int bottom = mapped.data().get((SIZE * 52 + x) * 4) & 255;
+                if (hidden != 0 || Math.abs(top - expected) > 1 || Math.abs(bottom - expected) > 1)
+                    throw new AssertionError(mode + " invalid ranges " + hidden + " / " + top + " / " + bottom);
+                System.out.printf("PASS draw %s left=%d right=%d gap=%d top=%d bottom=%d multiDraw=%s%n",
+                        mode, left, right, hidden, top, bottom, device.getDeviceInfo().features().multiDrawDirectSeparate());
             }
         }
     }

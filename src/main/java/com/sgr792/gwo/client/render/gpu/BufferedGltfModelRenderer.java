@@ -5,6 +5,10 @@ import com.sgr792.gwo.media.RuntimeDrawable;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.sgr792.gwo.client.render.GwoGeometryBatch;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -266,6 +270,7 @@ public final class BufferedGltfModelRenderer {
         } else {
             buffer.updateStatuses(poseMatrix, packedLight, matrixProvider, visibility, true);
         }
+        if (drawEntityStream(buffer, model, model.boneMeshModel(), material)) return true;
         long uboGeneration = uploadStatuses(buffer, false);
         RenderType renderType = RenderTypes.entityCutout(material.diffuse());
         drawBuffered(renderType, material, shader, buffer, false, uboGeneration);
@@ -300,6 +305,7 @@ public final class BufferedGltfModelRenderer {
         }
         buffer.updateStatuses(poseMatrix, packedLight, statusProvider, visibility, false);
         if (!buffer.hasVisibleStatus()) return untrackedFailure();
+        if (drawEntityStream(buffer, model, model.boneMeshModel(), material)) return true;
         long uboGeneration = uploadStatuses(buffer, true);
         drawBuffered(renderType, material, shader, buffer, true, uboGeneration);
         return true;
@@ -324,6 +330,7 @@ public final class BufferedGltfModelRenderer {
         }
         buffer.updateStatuses(poseMatrix, packedLight, matrixProvider, visibility, true);
         if (!buffer.hasVisibleStatus()) return untrackedFailure();
+        if (drawEntityStream(buffer, model, model.boneMeshModel(), material)) return true;
         long uboGeneration = uploadStatuses(buffer, false);
         drawBuffered(renderType, material, shader, buffer, false, uboGeneration);
         return true;
@@ -361,6 +368,7 @@ public final class BufferedGltfModelRenderer {
         }
         buffer.updateStatuses(poseMatrix, packedLight, matrixProvider, visibility, false);
         if (!buffer.hasVisibleStatus()) return untrackedFailure();
+        if (drawEntityStream(buffer, null, boneMeshModel, material)) return true;
         long uboGeneration = uploadStatuses(buffer, true);
         drawBuffered(renderType, material, shader, buffer, true, uboGeneration);
         return true;
@@ -419,7 +427,7 @@ public final class BufferedGltfModelRenderer {
         if (vertexCount == 0 || bones.size() > MAX_BONES) return null;
         int vertexSize = DefaultVertexFormat.ENTITY.getVertexSize();
         try (ByteBufferBuilder byteBuffer = new ByteBufferBuilder(vertexCount * vertexSize)) {
-            BufferBuilder builder = new BufferBuilder(byteBuffer, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.ENTITY);
+            BufferBuilder builder = BoneMeshUpload.builder(byteBuffer);
             int boneSlot = 0;
         for (GltfModelCache.NodeMesh nodeMesh : model.nodeMeshes()) {
             for (GltfModelCache.Section section : nodeMesh.sections()) {
@@ -447,7 +455,7 @@ public final class BufferedGltfModelRenderer {
         if (vertexCount == 0 || model.renderableSegments().size() > MAX_BONES) return null;
         int vertexSize = DefaultVertexFormat.ENTITY.getVertexSize();
         try (ByteBufferBuilder byteBuffer = new ByteBufferBuilder(vertexCount * vertexSize)) {
-            BufferBuilder builder = new BufferBuilder(byteBuffer, PrimitiveTopology.TRIANGLES, DefaultVertexFormat.ENTITY);
+            BufferBuilder builder = BoneMeshUpload.builder(byteBuffer);
             ArrayList<String> boneNames = new ArrayList<>();
             ArrayList<String> meshNames = new ArrayList<>();
             ArrayList<Integer> vertexStarts = new ArrayList<>();
@@ -512,6 +520,78 @@ public final class BufferedGltfModelRenderer {
 
     private static boolean invalidMaterial(GltfRenderMaterial material) {
         return material == null || material.diffuse() == null;
+    }
+
+    // Same segment/section order as uploadBoneMesh and upload. Use the already
+    // evaluated bone matrices, including attachment visibility and animated normals.
+    private static boolean drawEntityStream(BufferedModel buffer, GltfModelCache.BakedGltfModel model,
+                                            BoneMeshModel mesh, GltfRenderMaterial material) {
+        if (buffer.nativeDrawable != null || !GltfShaderResolver.needsEntityStream(renderPass,
+                IrisCompat.isShaderPackInUse())) return false;
+        var type = TransparencyPolicy.isTransparent(material) ? RenderTypes.entityTranslucent(material.diffuse())
+                : material.doubleSided() ? RenderTypes.entityCutout(material.diffuse())
+                : RenderTypes.entityCutoutCull(material.diffuse());
+        var stream = new EntityStream(GwoGeometryBatch.active().getBuffer(type), Math.round(material.alpha() * 255));
+        int slot = 0;
+        if (mesh != null && !mesh.isEmpty()) {
+            for (var segment : mesh.renderableSegments()) {
+                var status = buffer.statuses[slot++];
+                if (!status.visible) continue;
+                var vertices = segment.vertices();
+                for (int i = 0; i < vertices.size(); i += 3) {
+                    stream.emit(status, vertices.get(i));
+                    stream.emit(status, vertices.get(i + 1));
+                    stream.emit(status, vertices.get(i + 2));
+                    stream.emit(status, vertices.get(i + 2)); // ENTITY consumes quads.
+                }
+            }
+        } else {
+            for (var node : model.nodeMeshes()) {
+                for (var section : node.sections()) {
+                    if (section.dominantJoint() < 0 || section.triangles().isEmpty()) continue;
+                    var status = buffer.statuses[slot++];
+                    if (!status.visible) continue;
+                    for (var triangle : section.triangles()) {
+                        stream.emit(status, triangle.a());
+                        stream.emit(status, triangle.b());
+                        stream.emit(status, triangle.c());
+                        stream.emit(status, triangle.c());
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private static final class EntityStream {
+        private final VertexConsumer consumer;
+        private final int alpha;
+        private final Vector3f normal = new Vector3f();
+
+        EntityStream(VertexConsumer consumer, int alpha) {
+            this.consumer = consumer;
+            this.alpha = alpha;
+        }
+
+        void emit(BoneRenderStatus bone, BoneVertex v) {
+            normal.set(v.normalX(), v.normalY(), v.normalZ());
+            emit(bone, v.x(), v.y(), v.z(), v.u(), v.v());
+        }
+
+        void emit(BoneRenderStatus bone, GltfModelCache.Vertex v) {
+            normal.set(v.normal());
+            var p = v.localPosition();
+            emit(bone, p.x, p.y, p.z, v.uv().x, v.uv().y);
+        }
+
+        private void emit(BoneRenderStatus bone, float x, float y, float z, float u, float v) {
+            normal.mul(bone.normal);
+            if (normal.lengthSquared() > 0 && normal.isFinite()) normal.normalize();
+            else normal.set(0, 1, 0);
+            consumer.addVertex(bone.transform, x, y, z).setColor(255, 255, 255, alpha)
+                    .setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(bone.packedLight)
+                    .setNormal(normal.x, normal.y, normal.z);
+        }
     }
 
     private static void drawBuffered(RenderType renderType, GltfRenderMaterial material, BonePipeline shader,

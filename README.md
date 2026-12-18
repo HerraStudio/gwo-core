@@ -5,12 +5,12 @@
 >
 > **Original work** · [Guns Workshop Origins](https://github.com/Sgr792/gwo-core) ([1.1.2 source](https://github.com/Sgr792/gwo-core/tree/fd241e1da2753e62f22c4e3033844667d7493fda)) by [Sgr792 and the original contributors](https://github.com/Sgr792/gwo-core/graphs/contributors). Thank you for making GWO available to the community.
 >
-> **Modified by HerraStudio** · Port started 2026-12-14 · Preview updated 2026-12-17. Changes cover the build toolchain, Minecraft and NeoForge APIs, resource loading and rendering.
+> **Modified by HerraStudio** · Port started 2026-12-14 · Preview updated 2026-12-18. Changes cover the build toolchain, Minecraft and NeoForge APIs, resource loading and rendering.
 >
 > **Source license** · [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). [Separate media terms](ASSET-NOTICE.md) apply to models, textures, animations, audio and other assets.
 
 > [!WARNING]
-> **Source preview 1 · incomplete · 2026-12-17.** This branch builds and has run on Minecraft 26.4 with the built-in Vulkan and OpenGL backends. One external M4A1 test pack exercised iron-sight ADS, firing and reload. Third-person alignment, OpenGL errors during resource reload, protected packs and optical sights remain open. Read the [test results and known limitations](PORTING.md) before using this branch. No official or stable release is implied.
+> **Source preview 2 · incomplete · 2026-12-18.** Tested on Minecraft 26.4 with the built-in Vulkan and OpenGL backends. The test M4A1 now raises a 3× optic, renders through an Iris shader pack, and synchronizes shots with a second client. OpenGL still reports driver errors with the tested shader pack. Protected packs and full material parity remain unresolved. See the [test results and limitations](PORTING.md#preview-verification) before trying this build.
 
 <p align="center">
   <img src="src/main/resources/gwo.png" width="144" alt="GWO">

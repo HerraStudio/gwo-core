@@ -3,6 +3,7 @@ package com.sgr792.gwo.client.render;
 import com.mojang.blaze3d.pipeline.PipelineBuilder;
 import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
+import com.sgr792.gwo.client.render.fx.PostPipeline;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDLInit;
@@ -35,10 +36,11 @@ public final class VulkanChecks {
                     }
                 }
                 OpticProbe.verify(device, builder, source);
-                for (var post : com.sgr792.gwo.client.render.fx.PostPipeline.values()) {
+                for (var post : PostPipeline.values()) {
                     try (var compiled = builder.compilePipeline(post.pipeline, RenderPassLayouts.COLOR_ONLY.subpass(0),
                             source).finishCompile()) {
                         if (compiled == null) throw new AssertionError("Post pipeline failed " + post);
+                        if (post == PostPipeline.THERMAL) ThermalProbe.verify(device, compiled);
                         System.out.println("PASS " + backend.getName() + " pipeline " + post.pipeline.getLocation());
                     }
                 }

@@ -55,6 +55,8 @@ final class BoneDraw {
             pass.setUniform("GwoDraw", draw);
             pass.setUniform("GwoMaterial", params);
             pass.setUniform("GwoSurface", surface);
+            // Only these pipelines declare the palette. Iris world and ordinary hand draws
+            // share their programs across entities and cannot supply a GWO skeleton.
             pass.setUniform("GwoBoneUBO", palette);
             for (int i = 0; i < textures.length; i++) {
                 if (i != 2) pass.setUniform(SAMPLERS[i], textures[i].textureView(), textures[i].sampler());

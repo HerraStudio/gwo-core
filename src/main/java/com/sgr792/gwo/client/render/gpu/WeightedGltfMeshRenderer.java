@@ -107,7 +107,8 @@ public final class WeightedGltfMeshRenderer {
             }
             return true;
         }
-        if (GltfShaderResolver.resolve(material, pass, iris) != null && PreparedWeightedRenderer.render(
+        if (!GltfShaderResolver.needsEntityStream(pass, iris)
+                && GltfShaderResolver.resolve(material, pass, iris) != null && PreparedWeightedRenderer.render(
                 model, context, material, selected, globalPose, hiddenBone)) return true;
         return renderCpu(model, context, material, texture, selected, globalPose, hiddenBone);
     }

@@ -53,6 +53,7 @@ final class ClientRegistration {
         modBus.addListener(com.sgr792.gwo.client.render.scope.OpticPipeline::register);
         modBus.addListener(ClientRegistration::registerEntityRenderers);
         modBus.addListener(StowedGunLayer::registerState);
+        modBus.addListener(com.sgr792.gwo.client.render.scope.ThermalSightRenderer::registerState);
         modBus.addListener(MovingTargetRenderer::registerModel);
         modBus.addListener(com.sgr792.gwo.client.render.entity.TrainingDummyRenderer::registerModels);
         modBus.addListener(ClientRegistration::registerPlayerLayers);

@@ -2,10 +2,25 @@ package com.sgr792.gwo.client.render.gpu;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import java.nio.IntBuffer;
 
-/** Validate both vertex bindings before submitting a non-indexed triangle list. */
+/** Validation and submission of non-indexed triangle ranges. */
 final class VertexBufferLayout {
     private VertexBufferLayout() {}
+
+    static void drawRanges(RenderPass pass, IntBuffer counts, IntBuffer offsets, boolean multiDrawDirectSeparate) {
+        int ranges = counts.remaining();
+        if (ranges != offsets.remaining()) throw new IllegalArgumentException("Mismatched GWO draw ranges");
+        if (ranges > 1 && multiDrawDirectSeparate) {
+            pass.multiDraw(offsets.duplicate(), counts.duplicate(), ranges);
+            return;
+        }
+        // Keep the same bindings and submission order on devices without separate multi-draw.
+        for (int i = 0; i < ranges; i++) {
+            pass.draw(counts.get(counts.position() + i), 1, offsets.get(offsets.position() + i), 0);
+        }
+    }
 
     static void validate(GpuBuffer vertices, GpuBuffer skin, int[] ranges) {
         long count = vertices.size() / DefaultVertexFormat.ENTITY.getVertexSize();

@@ -27,7 +27,7 @@ public final class IrisLaserLayer {
         }
         long current = RuntimeBonePoseCache.frameIndex();
         if (frame != current || !pending) {
-            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(layer.getColorTexture(), new org.joml.Vector4f());
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(layer.getColorTexture(), new org.joml.Vector4f(0.0F));
             frame = current;
         }
         pending = capturing = true;

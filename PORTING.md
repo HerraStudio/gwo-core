@@ -1,6 +1,6 @@
 # Guns Workshop Origins 26.4 port
 
-HerraStudio · Started 2026-12-14 · Source preview 1 · 2026-12-17 · Unofficial, under development
+HerraStudio · Started 2026-12-14 · Source preview 2 · 2026-12-18 · Unofficial, under development
 
 This branch is based on [Sgr792/gwo-core at fd241e1](https://github.com/Sgr792/gwo-core/commit/fd241e1da2753e62f22c4e3033844667d7493fda). The original authors retain their credits. See [LICENSE](LICENSE) and [ASSET-NOTICE.md](ASSET-NOTICE.md). The source changes below are by HerraStudio. No release JAR is available from this checkpoint.
 
@@ -21,6 +21,7 @@ The unchanged source built on Java 21 with Minecraft 1.21.1 and NeoForge 21.1.23
 - `GwoGeometryBatch` captures vertex streams for later submission, including overlays, light and normals. Text in model space is submitted to the node collector. HUD colors and transforms travel with the GUI commands. `GwoImageTexture` retains ownership of generated textures registered with Minecraft.
 - The original gun, magazine, firing and reload systems remain in GWO. NeoForge now receives updated commands, mouse input, model registration and render events. Sleeves inherit the player model’s arm transforms.
 - In the M4A1 test pack, holding ADS changed FOV without raising the weapon. Its custom pose graph omitted the aim transition. Routing the channel alone let the gun rise briefly and fade back to idle. The parser now supplies that route for a specific legacy continuous ADS schema with marker alignment disabled, paired idle and hold states, and no existing transition binding. It holds the raised endpoint until release. Explicit bindings and disabled layers take precedence. This changes the in-memory animation settings only.
+- For a legacy Blender firearm rig with camera transforms, an enabled third-person pose and only the third-person anchor, `GunDisplayDefinitionParser` supplies a grip transform in memory. An explicit arm or gun pose takes precedence. This fallback keeps the test rifle visible in the third-person hand. It has only been visually checked on one rig.
 
 ## P3 · Graphics
 
@@ -28,6 +29,14 @@ The targets are the two built-in [Minecraft 26.4](https://www.minecraft.net/en-u
 
 - The item model and geometry batch submit GWO meshes through the game renderer. BonePipeline, BoneDraw, BoneMeshUpload and BoneUniforms handle geometry, palette uploads, skinning and material variants. The first-person renderer uses the hand depth view.
 - EffectPass and the new shader variants specify GPU state explicitly. The original shader sources remain available. The scope path uses separate coverage channels for overlapping optical masks. Render targets, HUD previews, thermal masks and post-processing use the new rendering interfaces. Coverage tests alone do not qualify a real optic or shader pack.
+
+### Preview 2 rendering fixes
+
+- A sight with separated draw spans triggered an unsupported multi-draw operation on Vulkan. `VertexBufferLayout` checks the device feature and submits the same ordered spans individually when needed. The tests read back both opaque and transparent rigid and skinned draws, including a gap between spans.
+- `ThermalSightRenderer` registers the heat flag after NeoForge clears per-entity render data. It clears the heat mask with zero alpha. The HUD silhouette and the Iris effect layers also start transparent.
+- Iris replaces world shaders. Injecting the old GWO palette declaration into ordinary entity shaders left those draws without a bound `GwoBoneUBO`. The 1.21.1 shader and sampler injections are no longer registered. GWO binds its own palette and textures. `BoneMeshUpload` temporarily selects the original entity stride for private meshes, restoring the Iris thread-local flag even if construction fails.
+- With a shader pack active, `ClientRenderEvents` keeps one hand submission per frame. `GameRendererMixin` drains it in the Minecraft hand pass after world composition, before feature preparation. This keeps the weapon, arms and lens together and avoids duplicate animation advancement across Iris passes.
+- In the world, Iris skipped custom bone pipelines without a shader mapping. `BufferedGltfModelRenderer` submits visible rigid segments using the existing bone transforms, light, normals and diffuse material. `WeightedGltfMeshRenderer` uses the existing CPU skinning path with entity materials. First-person, GUI and stock renderer paths retain GWO's own pipelines. The world fallback costs CPU time and does not reproduce all custom PBR channels.
 
 ## P4 · Reproduction
 
@@ -41,33 +50,32 @@ Use JDK 25. Run the client and server separately in isolated instances. GPU task
 
 ### Preview verification
 
-Shaded artifact `gwo-1.1.2-mc26.4.jar`
+**Unofficial source preview 2 · 2026-12-18.** The installable local file is `build/libs/gwo-1.1.2-mc26.4.jar`. Its SHA-256 is `044d7ddf5bc6aea1d83526eaa9c9b3d0708e47472402614d1c8a822e2a629a7f`. This preview publishes source only. The earlier [source preview 1](https://github.com/HerraStudio/gwo-core/commit/1e636fd70d08bd445867bedfc6332c9fb649cf86) used the same filename with SHA-256 `1b2a04f4fa79d7ac69d11857630113ee2cb92ab35135be8e18f2ff64e01ac044`.
 
-| Artifact | SHA-256 |
+The following results use that preview 2 JAR on Windows 11 x64, Java 25.0.3 and NeoForge 26.4.0.31-beta. Installed clients used the NeoForge installer profile, isolated game directories and an offline test identity. A separate local test mod drove key bindings, sent real refit requests, recorded server events and captured frames. The private test pack used one M4A1 GLB, training ammunition, Lua hooks and a purpose-built optic. Neither test mod, third-party binaries, shader pack nor pack assets are included in the port.
+
+| Check | Result and scope |
 | --- | --- |
-| Current preview, `gwo-1.1.2-mc26.4.jar` | `1b2a04f4fa79d7ac69d11857630113ee2cb92ab35135be8e18f2ff64e01ac044` |
-| Earlier preview, fresh clone of [88a5f78](https://github.com/HerraStudio/gwo-core/commit/88a5f7824bef97db59805effdebce24d4544991b) and local rebuild with LF | `a3a07ae0422d9f8c90acaa4f694aa33f78806fbd59ba1bee2ff57b026125f108` |
-| Earlier preview, local gameplay test build before LF normalization | `e534b888b97f93fed9ce29535dccff01433d0a98d037894dbd0f2b0937217a1b` |
+| Clean Gradle build | Offline build with cached dependencies and `--no-build-cache` succeeded. Upstream `test` reports `NO-SOURCE`. The port's `portChecks` ran 100 assertions, including Lua callbacks, grip overrides, ADS reversals, handoff and 3× zoom at 40°, 70° and 100° base FOV. |
+| Backend checks | 46 shader stage compilations. Vulkan 1.4.357 and OpenGL 4.6 each built 93 pipelines, passed four rigid and weighted pixel readbacks with a gap between draws, a 64-pixel lens coverage check, and five thermal cases. |
+| Pack and API | External folder and ZIP packs loaded. A consumer compiled against the shaded JAR used API v1 for weapon creation, independent identities, ammunition, state snapshots and ballistics. A separate test created the detachable optic by module ID and shared ID. |
+| Single-player | ADS input raised and lowered the weapon. With a 70° world FOV and 58° hand FOV the Vulkan projection Y scale went from 1.428148 to 4.2844443, giving 3.0000× at 26.275562°. Hand FOV stayed 58°. Re-aim after reattachment reproduced the same magnification. The optic changes the world FOV. The fixture uses a single world render. |
+| Attachments | The server accepted install, removal and reinstallation of one non-default optic in survival on Vulkan and OpenGL with Complementary. The gun's module count changed 1 → 2 → 1 → 2. The loose attachment count alternated between one and zero. Screenshots confirmed that the model disappeared and returned. Reload preserved the installed module. Default modules auto-repair, so a separate default-sight test only counts as a sight-selection check. |
+| Lua and ammunition | On the folder fixture, four fire plans and one reload plan were observed on stock Vulkan and both Iris backends. Client and integrated server magazine counts were 8 → 4 → 30, with 38 of 64 reserve rounds left. Other holds produced three shots and 39 reserve rounds. Input duration does not guarantee a fixed count. |
+| Thermal | In two live runs a stone wall reduced the central visible heat samples from 6,558 to 0 on Vulkan with Complementary and from 5,834 to 0 on stock OpenGL. Screenshots corroborated the mask and depth samples. |
+| Dedicated server | The NeoForge development launcher loaded the shaded JAR as a mod without the test plugin. A ZIP pack reloaded two definitions on both first boot and restart. Both runs saved and stopped normally. Class logs showed no GWO render classes, Minecraft client renderer or RenderPearl backend. |
+| Multiplayer | A loopback dedicated server with a Vulkan shooter and an OpenGL observer recorded four aimed shots, IDs 1–4. The observer received the same four event and effect IDs once each for the same weapon. The server recorded one reload from 4 to 30. Both clients showed a final magazine count of 30. All three processes exited with code 0. |
 
-The current preview keeps the Minecraft version in the filename and mod metadata. Compared with the LF-normalized earlier preview, only `META-INF/neoforge.mods.toml` changed inside the JAR. The clean build passed 56 assertions and 46 shader stage checks. Gameplay was tested on the earlier preview.
+### Optional shader pack matrix
 
-The clean clone built with `--offline --no-build-cache clean test build` using cached dependencies. All 56 assertions passed. The only differences between the JAR entries were CRLF versus LF in 12 item JSON files. Every class file matched byte for byte. Gameplay observations below refer to the original local test build.
+The tested combination is [Iris 1.12.5 for NeoForge](https://modrinth.com/mod/iris/version/dTgx1HLS), [Sodium 0.9.4](https://modrinth.com/mod/sodium/version/dlZOrj9H) and [Complementary Reimagined r5.10.1](https://modrinth.com/shader/complementary-reimagined/version/fokAwHpM). The Iris file carries a `+mc26.4.1` suffix. The actual game in these runs was 26.4. All three components are optional.
 
-| Check | Observed result |
-| --- | --- |
-| Gradle | Clean build succeeded with a populated offline cache. Upstream test task reported NO-SOURCE. The check task runs portChecks and shaderChecks. |
-| Java | 56 assertions passed, including ADS routing, explicit overrides, item definitions, geometry, skinning and input transitions. |
-| Shader stages | 46 stage compilations passed. |
-| Vulkan 1.4.357 and OpenGL 4.6 | Each built 93 pipelines and passed four rigid, weighted and alpha readbacks plus a 64-pixel overlap check. |
-| Single-player | Loaded the shaded JAR under the NeoForge development launcher with an external GLB M4A1 pack. Both backends showed iron sights raised while held and lowered on release. Client and integrated server ammunition went from 8 to 4 to 30. Reserve went from 64 to 38. Both clients saved and exited. See OpenGL issue below. |
-| Dedicated server | The shaded JAR started, reloaded two content definitions, saved and stopped. Class logs contained common data types in client.runtime but no GWO rendering classes, Minecraft renderer classes or RenderPearl backend classes. |
+- **Vulkan** showed the gun, arms, scope, reticle and third-person rifle. Resource reload and exit completed. The original missing UBO, invalid stride and skipped GWO world draw failures did not recur.
+- **OpenGL** showed the gun and optic and completed the gameplay sequence. Repeated high-severity GL errors remain. In two instrumented runs the 2,230 errors with GWO and 3,107 without GWO all passed through `GlWorldCommands.java:187` in Iris during texture deletion. Run durations differ, so the counts cannot be compared as rates. The control loaded no GWO classes. This combination is not a clean pass.
+- **Stock OpenGL** also emitted a smaller number of `GL_INVALID_OPERATION` messages on reload or shutdown. An earlier trace reached Minecraft's `Uniform$Utb.close`. A no-GWO control reproduced eight diagnostics. Neither diagnostic was suppressed.
 
-The local gameplay fixture used a separate test mod to set up inventory, drive key bindings and capture screenshots. Neither the fixture nor the content pack ships here. The gameplay checks used the development launcher with the mod loaded from the mods directory. A production launcher install remains unverified.
+### Remaining limitations
 
-### Known limitations and next checks
-
-1. The preview M4A1 pack lacks authored third-person arm offsets. The weapon is largely occluded. A separate pose control made it visible with incorrect orientation. Confirm third-person alignment against a complete reference pack.
-2. OpenGL emitted eight high-severity GL_INVALID_OPERATION diagnostics around reload and shutdown in the latest run. The client exited normally. Attribution and correction are pending.
-3. A previous two-client run recorded four dedicated-server shots and consistent final magazine counts. The observer sampled only three distinct effect IDs. Repeat with per-event logging on this preview before claiming synchronization.
-4. Verify magnified optics, thermal scopes, transparent materials, attachment changes, Iris rendering, Lua-driven content and external API users. Iron-sight ADS only establishes the tested weapon's aiming pose.
-5. The test installation lacks some sounds and the armor plate texture. The protected default pack failed validation with the public source runtime. No protected media or alternate decoder is included. Use a compatible pack with appropriate permissions.
+- Iris world materials use entity-compatible diffuse, light and transparency inputs. Full custom PBR, shadow quality, emissive details, flashlight and laser parity, additional shader packs and other GPU vendors remain unverified. Sodium also reports a terrain shader override from NeoForge and falls back from its optimized vertex writer for GWO batches.
+- The test setup lacks some sound events, so warmup reports degraded residency even when geometry is ready. The armor plate texture is missing in this setup. Offline clients also report Realms authentication errors.
+- The unchanged upstream public media runtime cannot open the protected pack tried in this environment. Protected native drawables, more weapon rigs, the full workbench UI, and larger multiplayer sessions are outside the verified coverage. Use compatible unprotected content with the appropriate permissions.

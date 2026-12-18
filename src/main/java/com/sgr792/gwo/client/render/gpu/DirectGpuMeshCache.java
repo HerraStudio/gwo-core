@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.sgr792.gwo.client.GltfModelCache;
 import com.sgr792.gwo.client.model.bone.BoneMeshModel;
 import com.sgr792.gwo.client.model.bone.BoneVertex;
@@ -123,8 +122,7 @@ final class DirectGpuMeshCache {
         if (vertexCount <= 0 || segmentCount <= 0 || segmentCount > MAX_BONES) return null;
         int vertexSize = DefaultVertexFormat.ENTITY.getVertexSize();
         try (ByteBufferBuilder bytes = new ByteBufferBuilder(vertexCount * vertexSize)) {
-            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.TRIANGLES,
-                    DefaultVertexFormat.ENTITY);
+            BufferBuilder builder = BoneMeshUpload.builder(bytes);
             Segment[] segments = new Segment[segmentCount];
             int shaderSlot = 0;
             for (BoneMeshModel.Segment segment : model.renderableSegments()) {
@@ -146,8 +144,7 @@ final class DirectGpuMeshCache {
         if (vertexCount <= 0 || segmentCount <= 0 || segmentCount > MAX_BONES) return null;
         int vertexSize = DefaultVertexFormat.ENTITY.getVertexSize();
         try (ByteBufferBuilder bytes = new ByteBufferBuilder(vertexCount * vertexSize)) {
-            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.TRIANGLES,
-                    DefaultVertexFormat.ENTITY);
+            BufferBuilder builder = BoneMeshUpload.builder(bytes);
             Segment[] segments = new Segment[segmentCount];
             int shaderSlot = 0;
             for (BoneMeshModel.Segment segment : model.renderableSegments()) {
@@ -178,8 +175,7 @@ final class DirectGpuMeshCache {
         if (vertexCount <= 0 || segmentCount <= 0 || segmentCount > MAX_BONES) return null;
         int vertexSize = DefaultVertexFormat.ENTITY.getVertexSize();
         try (ByteBufferBuilder bytes = new ByteBufferBuilder(vertexCount * vertexSize)) {
-            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.TRIANGLES,
-                    DefaultVertexFormat.ENTITY);
+            BufferBuilder builder = BoneMeshUpload.builder(bytes);
             SceneSegment[] segments = new SceneSegment[segmentCount];
             int[] modelPaletteBases = new int[scene.models().length];
             int segmentIndex = 0;

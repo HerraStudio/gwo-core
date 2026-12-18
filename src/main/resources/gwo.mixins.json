@@ -13,8 +13,6 @@
     "TextureManagerAccessor",
     "EntityPassengerInvoker",
     "GwoIrisPipelineMixin",
-    "GwoIrisShaderCompatMixin",
-    "GwoIrisEmissiveSamplerMixin",
     "GameRendererMixin",
     "InventoryMixin",
     "ItemInHandLayerMixin",

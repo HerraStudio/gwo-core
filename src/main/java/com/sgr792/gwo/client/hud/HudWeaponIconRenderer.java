@@ -193,7 +193,7 @@ public final class HudWeaponIconRenderer {
     private static TextureTarget bakeComposite(TextureTarget source) {
         var composite = new TextureTarget("GWO silhouette", TARGET_WIDTH, TARGET_HEIGHT, GpuFormat.RGBA8_UNORM, null);
         var encoder = RenderSystem.getDevice().createCommandEncoder();
-        encoder.clearColorTexture(composite.getColorTexture(), new org.joml.Vector4f());
+        encoder.clearColorTexture(composite.getColorTexture(), new org.joml.Vector4f(0.0F));
         try {
             com.sgr792.gwo.client.render.fx.PostPipeline.ICON.draw(composite.getColorTextureView(), null,
                     source.getColorTextureView());
@@ -207,7 +207,7 @@ public final class HudWeaponIconRenderer {
     private static void renderTarget(TextureTarget target, ItemStack stack, GunRenderObject renderObject,
                                      GltfGunRenderer renderer, float scale) {
         var commands = RenderSystem.getDevice().createCommandEncoder();
-        commands.clearColorTexture(target.getColorTexture(), new org.joml.Vector4f());
+        commands.clearColorTexture(target.getColorTexture(), new org.joml.Vector4f(0.0F));
         commands.clearDepthTexture(target.getDepthTexture(), 0.0);
         var projection = new Projection();
         projection.setupOrtho(-1000, 1000, TARGET_WIDTH, TARGET_HEIGHT, true);

@@ -679,8 +679,8 @@ public final class GwoFirstPersonDirectRenderer {
         private static PassState begin() {
             if (IrisCompat.isShaderPackInUse() && !warnedShaderPack) {
                 warnedShaderPack = true;
-                com.mojang.logging.LogUtils.getLogger().warn(
-                        "Using the Minecraft hand pass. Iris extended framebuffer routing is unverified on 26.4");
+                com.mojang.logging.LogUtils.getLogger().info(
+                        "GWO draws first-person geometry after Iris composition using Minecraft hand depth");
             }
             return new PassState();
         }
@@ -712,12 +712,10 @@ public final class GwoFirstPersonDirectRenderer {
         }
 
         void drawRanges(IntBuffer counts, IntBuffer offsets) {
-            int ranges = counts.remaining();
-            if (ranges == 0) return;
-            if (ranges != offsets.remaining()) throw new IllegalArgumentException("Mismatched GWO draw ranges");
+            if (!counts.hasRemaining() && !offsets.hasRemaining()) return;
             try (var pass = open()) {
-                if (ranges == 1) pass.draw(counts.get(0), 1, offsets.get(0), 0);
-                else pass.multiDraw(offsets.duplicate(), counts.duplicate(), ranges);
+                VertexBufferLayout.drawRanges(pass, counts, offsets,
+                        RenderSystem.getDevice().getDeviceInfo().features().multiDrawDirectSeparate());
             }
         }
 

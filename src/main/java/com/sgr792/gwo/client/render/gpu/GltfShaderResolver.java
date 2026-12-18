@@ -15,9 +15,16 @@ public final class GltfShaderResolver {
         if (PbrBindingPolicy.usesShaderPackMaterial(pass, shaderPackInUse) && !warnedPack) {
             warnedPack = true;
             com.mojang.logging.LogUtils.getLogger().warn(
-                    "GWO 26.4 uses RenderPearl materials. Iris extended shaders and shadow passes are unverified.");
+                    "GWO uses Iris entity materials in world passes. Custom world PBR channels are unavailable.");
         }
         return TransparencyPolicy.isTransparent(material) ? BonePipeline.RIGID_GLASS : BonePipeline.RIGID;
+    }
+
+    // Iris replaces world pipelines with entity programs. Those programs cannot
+    // read GwoBoneUBO. Keep GUI and the post-composite hand on the GWO pipelines.
+    static boolean needsEntityStream(GwoRenderPass pass, boolean iris) {
+        return iris && (pass == GwoRenderPass.WORLD_ITEM || pass == GwoRenderPass.WORLD_BLOCK_ENTITY)
+                && !warming() && GwoGeometryBatch.active() != null && !GwoGeometryBatch.active().cameraSpace();
     }
 
     static boolean warming() { return warmupShader != null; }

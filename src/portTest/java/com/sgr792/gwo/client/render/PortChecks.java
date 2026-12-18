@@ -19,7 +19,10 @@ public final class PortChecks {
     public static void main(String[] args) throws Exception {
         IconChecks.run();
         com.sgr792.gwo.content.AimRoutingChecks.run();
+        com.sgr792.gwo.content.GripChecks.run();
+        com.sgr792.gwo.content.LuaChecks.run();
         verifyVertices();
+        verifyOpticalZoom();
         com.sgr792.gwo.client.render.gpu.SkinningChecks.run();
         var input = new AimInputState();
         check(input.update("slot-a", true, true, true, false, false), "held input");
@@ -32,6 +35,27 @@ public final class PortChecks {
         check(!GunHandoffTaskIdentityPolicy.shouldCancel("drop", "A", "B", "A"), "outgoing hand retains holster");
         check(GunHandoffTaskIdentityPolicy.shouldCancel("drop", "A", "B", "B"), "stale hand releases");
         System.out.println("Checks passed " + count);
+    }
+
+    private static void verifyOpticalZoom() {
+        var transition = new com.sgr792.gwo.client.camera.ScopeFovTransition();
+        for (int base : new int[]{40, 70, 100}) {
+            transition.clear();
+            long nanos = 0;
+            double first = transition.updateAim("optic", base, 3, 0, false, false, .1F, nanos);
+            double raising = transition.updateAim("optic", base, 3, .5F, true, false, .1F, nanos += 50_000_000);
+            check(first == base && raising == base, "no premature magnification at FOV " + base);
+            double held = transition.updateAim("optic", base, 3, 1, true, false, .1F, nanos += 50_000_000);
+            double ratio = Math.tan(Math.toRadians(base * .5)) / Math.tan(Math.toRadians(held * .5));
+            check(Math.abs(ratio - 3) < 1e-6, "3x focal length at FOV " + base);
+            double release = transition.updateAim("optic", base, 3, 1, false, false, .1F, nanos += 50_000_000);
+            double part = transition.updateAim("optic", base, 3, .5F, false, false, .1F, nanos += 50_000_000);
+            check(release == held && held < part && part < base, "continuous zoom on release at FOV " + base);
+            double resume = transition.updateAim("optic", base, 3, .5F, true, false, .1F, nanos += 50_000_000);
+            check(resume == part, "reversing ADS preserves displayed FOV " + base);
+            double changed = transition.updateAim("iron", base, 1, 1, true, true, .1F, nanos += 50_000_000);
+            check(Math.abs(changed - base) < 1e-6, "no residual optic zoom after handoff at FOV " + base);
+        }
     }
 
     private static void verifyVertices() {

@@ -1,5 +1,6 @@
 package com.sgr792.gwo.client.render.scope;
 
+import com.google.common.reflect.TypeToken;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,18 +17,24 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import org.joml.Matrix4f;
 
 @EventBusSubscriber(modid = "gwo", value = Dist.CLIENT)
 public final class ThermalSightRenderer {
+    private static final ContextKey<Boolean> HEAT = new ContextKey<>(Identifier.fromNamespaceAndPath("gwo", "heat"));
     private static TextureTarget bodies, scene;
     private static final ThermalForegroundDepth foreground = new ThermalForegroundDepth();
     private static SubmitNodeStorage pendingBodies;
@@ -35,6 +42,21 @@ public final class ThermalSightRenderer {
     private static ScopeStencilRenderer.Target pendingLens;
     private static float pendingOpacity;
     private ThermalSightRenderer() {}
+
+    // NeoForge resets render data after vanilla extraction, immediately before invoking modifiers.
+    public static void registerState(RegisterRenderStateModifiersEvent event) {
+        event.registerEntityModifier(new TypeToken<LivingEntityRenderer<LivingEntity, LivingEntityRenderState, ?>>() {},
+                (entity, state) -> {
+                    if (entity.isAlive() && !entity.isInvisible() && !entity.isSpectator()
+                            && !(entity instanceof ArmorStand) && entity != Minecraft.getInstance().getCameraEntity()) {
+                        state.setRenderData(HEAT, true);
+                    }
+                });
+    }
+
+    public static boolean shouldCapture(LivingEntityRenderState state) {
+        return collecting() && Boolean.TRUE.equals(state.getRenderData(HEAT));
+    }
 
     // Entity submission now precedes AfterSky. Start collection before LevelRenderer.render.
     public static void beginLevel() {
@@ -71,7 +93,7 @@ public final class ThermalSightRenderer {
         scene.copyDepthFrom(main);
         scene.copyColorFrom(main);
         var device = RenderSystem.getDevice();
-        device.createCommandEncoder().clearColorAndDepthTextures(bodies.getColorTexture(), new org.joml.Vector4f(),
+        device.createCommandEncoder().clearColorAndDepthTextures(bodies.getColorTexture(), new org.joml.Vector4f(0.0F),
                 bodies.getDepthTexture(), 0.0);
         var view = RenderSystem.getModelViewStack();
         view.pushMatrix().set(event.getModelViewMatrix());
