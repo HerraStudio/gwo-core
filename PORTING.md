@@ -2,6 +2,10 @@
 
 HerraStudio archived this unofficial source preview on 2026-12-18. [README](README.md) covers installation, attribution and source navigation. [LICENSE](LICENSE) and [ASSET-NOTICE.md](ASSET-NOTICE.md) retain the upstream terms.
 
+## SparkExist development baseline
+
+On 2026-12-24, HerraStudio adopted [Preview 2 at 034c118](https://github.com/HerraStudio/gwo-core/tree/034c11828b5c26670d9cc103f166b8cacc932dac) on `main`. The [SparkExist dependency lock](https://github.com/HerraStudio/SparkExist/blob/main/port-lock.json) pins that source revision and the shaded JAR. Use the Vulkan backend for SparkExist acceptance. Local casing prediction can differ from the authoritative shot count. Track that separately from ammunition and damage.
+
 ## History
 
 | Milestone | Changes |

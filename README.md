@@ -3,11 +3,11 @@
 > [!IMPORTANT]
 > **Unofficial Minecraft 26.4 NeoForge port by [HerraStudio](https://github.com/HerraStudio/gwo-core).** This community project has no official affiliation with or endorsement from the upstream authors.
 >
-> Original project by [Sgr792](https://github.com/Sgr792/gwo-core) and the [GWO contributors](https://github.com/Sgr792/gwo-core/graphs/contributors). Thank you for making the source available. HerraStudio adapted the build, game APIs and rendering from 2026-12-14 to 2026-12-18.
+> [Original 1.1.2 source](https://github.com/Sgr792/gwo-core/tree/fd241e1da2753e62f22c4e3033844667d7493fda) by [Sgr792](https://github.com/Sgr792/gwo-core) and the [GWO contributors](https://github.com/Sgr792/gwo-core/graphs/contributors). Thank you for making the source available. HerraStudio adapted the build, game APIs and rendering from 2026-12-14 to 2026-12-18.
 >
-> The source remains [GPL-3.0-only](LICENSE). [Separate asset terms](ASSET-NOTICE.md) apply to models, textures, animations, audio and other media.
+> The original GWO source and HerraStudio’s changes remain [GPL-3.0-only](LICENSE). [Separate asset terms](ASSET-NOTICE.md) apply to models, textures, animations, audio and other media.
 
-**Preview 2 · archived 2026-12-18 · source only.** The port targets Minecraft 26.4, NeoForge 26.4.0.31-beta and Java 25. No stable release has been published. The test rifle worked with built-in Vulkan, including magnified sights and a tested Iris shader pack. OpenGL still reports errors. Protected packs and full material parity remain unresolved. See [verification and limitations](PORTING.md#preview-verification).
+**Development baseline · 2026-12-24.** `main` targets Minecraft 26.4, NeoForge 26.4.0.31-beta, JDK 25 and Gradle 9.2.1. [SparkExist](https://github.com/HerraStudio/SparkExist) uses this mod separately and pins [Preview 2](https://github.com/HerraStudio/gwo-core/tree/034c11828b5c26670d9cc103f166b8cacc932dac) for Vulkan development. The installable JAR is `gwo-1.1.2-mc26.4.jar`. No stable release has been published. The test rifle worked with built-in Vulkan, including magnified sights and a tested Iris shader pack. OpenGL still reports errors. Protected packs and full material parity remain unresolved. See [verification and limitations](PORTING.md#preview-verification).
 
 Guns Workshop Origins (GWO) is a Minecraft firearms mod powered by external content packs. The core handles registration, attachment customization, ammunition, reloads, animation playback, first- and third-person rendering, and multiplayer synchronization. Packs use JSON, Lua and glTF. See the [original GWO Wiki](https://wiki.playgwo.com/).
 
@@ -16,8 +16,7 @@ Guns Workshop Origins (GWO) is a Minecraft firearms mod powered by external cont
 Use JDK 25 and the included Gradle wrapper. The first build needs network access for dependencies. No content pack or shader pack is required to build.
 
 ```powershell
-git clone --branch port/26.4-neoforge-vulkan --single-branch https://github.com/HerraStudio/gwo-core.git
-cd gwo-core
+Set-Location D:\Development\HerraStudio\GWO
 .\gradlew.bat clean test build
 ```
 
@@ -40,4 +39,4 @@ Use `./gradlew` on Unix-like systems. Install **`build/libs/gwo-1.1.2-mc26.4.jar
 | Rendering | [GltfGunRenderer](src/main/java/com/sgr792/gwo/client/GltfGunRenderer.java) · [FirstPersonRenderCoordinator](src/main/java/com/sgr792/gwo/client/render/context/FirstPersonRenderCoordinator.java) · [Direct renderer](src/main/java/com/sgr792/gwo/client/render/gpu/GwoFirstPersonDirectRenderer.java) · [Optics](src/main/java/com/sgr792/gwo/client/render/scope) · [Shaders](src/main/resources/assets/gwo/shaders/core) |
 | Verification | [Port tests](src/portTest/java/com/sgr792/gwo) · [Build configuration](build.gradle) · [Version pins](gradle.properties) |
 
-Original copyright notices and license text remain unchanged. The source license grants no additional rights to extract or redistribute protected media. See [ASSET-NOTICE.md](ASSET-NOTICE.md).
+Original copyright notices and license text remain unchanged. Models, animations, textures, logos, sounds and other media remain subject to their owners’ terms. The source license grants no additional permission to extract or redistribute encrypted media from official GWO releases. See [ASSET-NOTICE.md](ASSET-NOTICE.md) and the applicable third-party notices.
